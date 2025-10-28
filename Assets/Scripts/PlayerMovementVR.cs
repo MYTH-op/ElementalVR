@@ -1,38 +1,30 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 
+[RequireComponent(typeof(CharacterController))]
 public class PlayerMovementVR : MonoBehaviour
 {
-    public float moveSpeed = 3f;
-    public XRRayInteractor leftRay;
-    public XRRayInteractor rightRay;
+    public float moveSpeed = 2f;
+    public Transform xrCamera;                    // Drag Main Camera here
+    public InputActionProperty moveAction;        // Left joystick movement (XRI LeftHand Move)
 
-    private Rigidbody rb;
+    private CharacterController controller;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        controller = GetComponent<CharacterController>();
     }
 
     void Update()
     {
-        // Simple WASD Movement (for debug or hybrid VR control)
-        float h = Input.GetAxis("Horizontal");
-        float v = Input.GetAxis("Vertical");
+        Vector2 input = moveAction.action.ReadValue<Vector2>();
 
-        Vector3 move = new Vector3(h, 0, v).normalized * moveSpeed;
-        Vector3 worldMove = transform.TransformDirection(move);
+        // Movement direction based on camera forward
+        Vector3 forward = new Vector3(xrCamera.forward.x, 0, xrCamera.forward.z).normalized;
+        Vector3 right = new Vector3(xrCamera.right.x, 0, xrCamera.right.z).normalized;
 
-        rb.MovePosition(transform.position + worldMove * Time.deltaTime);
-
-        // Teleportation (if you want quick move on 'G')
-        if (Input.GetKeyDown(KeyCode.G))
-        {
-            RaycastHit hit;
-            if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out hit, 10f))
-            {
-                transform.position = hit.point + Vector3.up * 1f;
-            }
-        }
+        Vector3 move = (forward * input.y + right * input.x) * moveSpeed * Time.deltaTime;
+        controller.Move(move);
     }
 }

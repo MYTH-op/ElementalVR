@@ -8,6 +8,7 @@ TagManager:
   - Carbon
   - Oxygen
   - Collectible
+  - CraftingTable
   layers:
   - Default
   - TransparentFX
